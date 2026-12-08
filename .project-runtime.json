@@ -1,0 +1,56 @@
+{
+  "project_shape": "fullstack",
+  "language": "JavaScript",
+  "platforms": [
+    "Linux"
+  ],
+  "runtime": "Node.js >=22",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "fixture",
+      "command": "node tools/workflows.js fixture"
+    },
+    {
+      "workflow_id": "preview",
+      "command": "node tools/workflows.js preview"
+    },
+    {
+      "workflow_id": "wide",
+      "command": "node tools/workflows.js wide"
+    },
+    {
+      "workflow_id": "free_hit",
+      "command": "node tools/workflows.js free_hit"
+    },
+    {
+      "workflow_id": "ends",
+      "command": "node tools/workflows.js ends"
+    },
+    {
+      "workflow_id": "over_end",
+      "command": "node tools/workflows.js over_end"
+    },
+    {
+      "workflow_id": "scoreboard",
+      "command": "node tools/workflows.js scoreboard"
+    },
+    {
+      "workflow_id": "settlement",
+      "command": "node tools/workflows.js settlement"
+    },
+    {
+      "workflow_id": "invalid_action",
+      "command": "node tools/workflows.js invalid_action"
+    },
+    {
+      "workflow_id": "replay",
+      "command": "node tools/workflows.js replay"
+    }
+  ]
+}

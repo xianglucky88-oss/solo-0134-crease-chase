@@ -1,0 +1,369 @@
+{
+  "project_shape": "fullstack",
+  "name": "末局追分",
+  "modules": [
+    {
+      "id": "fixture",
+      "path": "domain/fixture.js",
+      "responsibility": "fixture 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "fixture",
+        "replay"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "path": "domain/evaluate.js",
+      "responsibility": "evaluate 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "fixture",
+        "invalid_action"
+      ]
+    },
+    {
+      "id": "replay",
+      "path": "domain/replay.js",
+      "responsibility": "replay 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "fixture",
+        "free_hit",
+        "over_end",
+        "scoreboard",
+        "settlement",
+        "invalid_action",
+        "replay"
+      ]
+    },
+    {
+      "id": "state",
+      "path": "domain/state.js",
+      "responsibility": "createInnings 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "briefing",
+      "path": "domain/briefing.js",
+      "responsibility": "briefing 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "preview",
+        "settlement"
+      ]
+    },
+    {
+      "id": "bowler",
+      "path": "domain/bowler.js",
+      "responsibility": "delivery 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "preview",
+        "wide",
+        "over_end",
+        "replay"
+      ]
+    },
+    {
+      "id": "field",
+      "path": "domain/field.js",
+      "responsibility": "field 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "preview"
+      ]
+    },
+    {
+      "id": "umpire",
+      "path": "domain/umpire.js",
+      "responsibility": "adjudicate 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "wide",
+        "free_hit",
+        "scoreboard"
+      ]
+    },
+    {
+      "id": "advance",
+      "path": "domain/advance.js",
+      "responsibility": "advance 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "wide",
+        "free_hit",
+        "ends",
+        "over_end",
+        "settlement"
+      ]
+    },
+    {
+      "id": "scorecard",
+      "path": "domain/scorecard.js",
+      "responsibility": "scorecard 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "wide",
+        "scoreboard",
+        "replay"
+      ]
+    },
+    {
+      "id": "strike",
+      "path": "domain/strike.js",
+      "responsibility": "strike 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "free_hit"
+      ]
+    },
+    {
+      "id": "running",
+      "path": "domain/running.js",
+      "responsibility": "running 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "ends"
+      ]
+    },
+    {
+      "id": "ends",
+      "path": "domain/ends.js",
+      "responsibility": "assignEnds 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "ends",
+        "over_end"
+      ]
+    },
+    {
+      "id": "settlement",
+      "path": "domain/settlement.js",
+      "responsibility": "settle 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "settlement"
+      ]
+    },
+    {
+      "id": "action",
+      "path": "domain/action.js",
+      "responsibility": "action 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "invalid_action"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "fixture",
+      "name": "赛局建档",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "示例比赛载入后建立 18 球额度",
+      "failure": "零局数被拒绝",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 赛局建档 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "fixture",
+        "evaluate",
+        "replay",
+        "state"
+      ],
+      "verification": "node tools/workflows.js fixture"
+    },
+    {
+      "id": "preview",
+      "name": "投前提示",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "展示目标差、剩余球及可观察球路",
+      "failure": "球路提示提前暴露裁决会改变决策",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 投前提示 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "briefing",
+        "bowler",
+        "field"
+      ],
+      "verification": "node tools/workflows.js preview"
+    },
+    {
+      "id": "wide",
+      "name": "宽球计分",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "团队加一分，合法球额度保持",
+      "failure": "宽球扣球会提早耗尽追分机会",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 宽球计分 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "bowler",
+        "umpire",
+        "advance",
+        "scorecard"
+      ],
+      "verification": "node tools/workflows.js wide"
+    },
+    {
+      "id": "free_hit",
+      "name": "自由击球",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "无效投球后的宽球保留保护，下一合法球消费",
+      "failure": "插入宽球后普通接杀会错误出局",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 自由击球 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "umpire",
+        "strike",
+        "advance",
+        "replay"
+      ],
+      "verification": "node tools/workflows.js free_hit"
+    },
+    {
+      "id": "ends",
+      "name": "跑分换端",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "单跑成功后下一球由原搭档击球",
+      "failure": "奇数跑后继续让原击球员上场会改变球员贡献",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 跑分换端 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "running",
+        "ends",
+        "advance"
+      ],
+      "verification": "node tools/workflows.js ends"
+    },
+    {
+      "id": "over_end",
+      "name": "完局换端",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "第六个合法球结算后交换击球两端",
+      "failure": "实际投球序号替代合法球序号会换错",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 完局换端 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "bowler",
+        "advance",
+        "ends",
+        "replay"
+      ],
+      "verification": "node tools/workflows.js over_end"
+    },
+    {
+      "id": "scoreboard",
+      "name": "核对分卡",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "个人跑分与额外分合计为总分，合法球可核对",
+      "failure": "额外分归给个人会使分卡与场上总分失配",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 核对分卡 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "replay",
+        "umpire",
+        "scorecard"
+      ],
+      "verification": "node tools/workflows.js scoreboard"
+    },
+    {
+      "id": "settlement",
+      "name": "追分结算",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "宽球送到目标时即时获胜并收起提示",
+      "failure": "结束后追加球会变更已结算记录",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 追分结算 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "advance",
+        "settlement",
+        "replay",
+        "briefing"
+      ],
+      "verification": "node tools/workflows.js settlement"
+    },
+    {
+      "id": "invalid_action",
+      "name": "拦截非法指令",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "无效击球或跑动意图停在输入边界",
+      "failure": "四次跑动意图污染有效球序",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 拦截非法指令 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "evaluate",
+        "replay",
+        "action"
+      ],
+      "verification": "node tools/workflows.js invalid_action"
+    },
+    {
+      "id": "replay",
+      "name": "存档回放",
+      "entry": "POST /api/crease-chase/evaluate",
+      "success": "同一种子及指令还原逐球记录与比分",
+      "failure": "遗漏配置后重放可能产生不同投球",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 存档回放 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "fixture",
+        "replay",
+        "bowler",
+        "scorecard"
+      ],
+      "verification": "node tools/workflows.js replay"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      {
+        "id": "fixture",
+        "description": "示例比赛载入后建立 18 球额度"
+      },
+      {
+        "id": "preview",
+        "description": "展示目标差、剩余球及可观察球路"
+      },
+      {
+        "id": "wide",
+        "description": "团队加一分，合法球额度保持"
+      },
+      {
+        "id": "free_hit",
+        "description": "无效投球后的宽球保留保护，下一合法球消费"
+      },
+      {
+        "id": "ends",
+        "description": "单跑成功后下一球由原搭档击球"
+      },
+      {
+        "id": "over_end",
+        "description": "第六个合法球结算后交换击球两端"
+      },
+      {
+        "id": "scoreboard",
+        "description": "个人跑分与额外分合计为总分，合法球可核对"
+      },
+      {
+        "id": "settlement",
+        "description": "宽球送到目标时即时获胜并收起提示"
+      },
+      {
+        "id": "invalid_action",
+        "description": "无效击球或跑动意图停在输入边界"
+      },
+      {
+        "id": "replay",
+        "description": "同一种子及指令还原逐球记录与比分"
+      }
+    ]
+  }
+}
