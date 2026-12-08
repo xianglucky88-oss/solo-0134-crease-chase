@@ -25,6 +25,12 @@ npm start
 - `POST /api/crease-chase/evaluate` 接收 `Content-Type: application/json` 的版本 1 输入，返回领域报告。
 - 请求正文最大 4 MiB。格式错误返回 400，业务输入不合法返回 422，超过正文大小返回 413。
 
+## 逐球分岔
+
+在逐球分岔中填保留的投球数，再填两套最多 12 球的方案。每球写成 `drive:1` 一类的格式。原比赛档保留，终局后的方案指令计作未使用。
+
+`POST /api/crease-chase/fork` 接收 `{ fixture, at, plans }`，`at` 按实际投球计数，`plans` 是两组击球动作。
+
 ## 验证
 
 ```sh

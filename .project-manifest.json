@@ -31,7 +31,8 @@
         "scoreboard",
         "settlement",
         "invalid_action",
-        "replay"
+        "replay",
+        "fork"
       ]
     },
     {
@@ -48,7 +49,8 @@
       "responsibility": "briefing 为相关工作流提供领域规则或计算",
       "used_by": [
         "preview",
-        "settlement"
+        "settlement",
+        "fork"
       ]
     },
     {
@@ -99,7 +101,8 @@
       "used_by": [
         "wide",
         "scoreboard",
-        "replay"
+        "replay",
+        "fork"
       ]
     },
     {
@@ -141,6 +144,14 @@
       "responsibility": "action 为相关工作流提供领域规则或计算",
       "used_by": [
         "invalid_action"
+      ]
+    },
+    {
+      "id": "fork",
+      "path": "domain/fork.js",
+      "responsibility": "从一个投球检查点续打两套决策，比较两端状态、得分和终局。",
+      "used_by": [
+        "fork"
       ]
     }
   ],
@@ -320,6 +331,24 @@
         "scorecard"
       ],
       "verification": "node tools/workflows.js replay"
+    },
+    {
+      "id": "fork",
+      "name": "逐球分岔",
+      "entry": "POST /api/crease-chase/fork",
+      "success": "从一个投球检查点续打两套决策，比较两端状态、得分和终局。",
+      "failure": "从头重播分支会重置球序；把绝杀后的决策继续计分会改变合法终局。",
+      "steps": [
+        "在逐球分岔中填保留的投球数，再填两套最多 12 球的方案。每球写成 `drive:1` 一类的格式。原比赛档保留，终局后的方案指令计作未使用。",
+        "查看返回值及有效、缺失或异常输入的判定。"
+      ],
+      "module_ids": [
+        "fork",
+        "replay",
+        "scorecard",
+        "briefing"
+      ],
+      "verification": "npm run verify:http"
     }
   ],
   "complexity": {
@@ -363,6 +392,10 @@
       {
         "id": "replay",
         "description": "同一种子及指令还原逐球记录与比分"
+      },
+      {
+        "id": "fork",
+        "description": "从一个投球检查点续打两套决策，比较两端状态、得分和终局。"
       }
     ]
   }

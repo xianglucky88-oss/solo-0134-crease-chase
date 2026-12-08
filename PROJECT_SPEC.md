@@ -13,6 +13,14 @@
 
 生产接口为 `GET /api/crease-chase/sample` 和 `POST /api/crease-chase/evaluate`。场上球路、分数与合法球、两端击球手、逐球裁决与分卡。报告内的 `fixture` 可再次导入。
 
+## 逐球分岔
+
+`POST /api/crease-chase/fork` 接收 `{ fixture, at, plans }`，`at` 按实际投球计数，`plans` 是两组击球动作。
+
+从一个投球检查点续打两套决策，比较两端状态、得分和终局。 从头重播分支会重置球序；把绝杀后的决策继续计分会改变合法终局。
+
+验证命令为 `npm run verify:http`。
+
 ## 可观察工作流
 
 | 工作流 | 成功结果 | 可见失败判据 | 校验 ID |
