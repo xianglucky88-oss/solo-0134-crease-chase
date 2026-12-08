@@ -55,3 +55,18 @@
 - `domain/ends.js` 通过 `assignEnds` 支撑 ends、over_end。
 - `domain/settlement.js` 通过 `settle` 支撑 settlement。
 - `domain/action.js` 通过 `action` 支撑 invalid_action。
+
+## 比赛裁定簿
+
+从当前比赛档录入按实际投球索引排列的暂停、复赛或弃赛裁定。复赛时填写新目标和合法球总上限。
+
+`POST /api/crease-chase/journal` 接收 `{ fixture, events }`。分段重放投球并保留记分、席位与两套计数。复赛立即根据修订目标和球额重算终局，报告可原样重放。暂停或终局后追加投球、裁定越过球档或复赛球额低于已投合法球时拒绝请求。
+
+- `domain/match-journal.js` 分段重放原始投球，留存各裁定前后的赛事状态。
+- `domain/interruptions.js` 校验赛事时钟中的暂停、复赛、弃赛，按修订规则结算。
+
+- 实际投球索引跨越宽球时仍定位同一裁定，赛事暂停不消耗合法球。
+- 新目标或球额可当场决定结果，候选后续投球因终局被阻止。
+- 导出的比赛档和裁定序列重新计算得到同一结果。
+
+运行 `npm run verify:depth` 通过 HTTP 检验本节规则和边界。

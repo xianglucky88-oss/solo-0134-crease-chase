@@ -3,6 +3,7 @@ import { InputError } from './errors.js';
 import { json, respond } from './response.js';
 import { evaluate } from '../domain/evaluate.js';
 import { fork } from '../domain/fork.js';
+import { adjudicateJournal } from '../domain/match-journal.js';
 import { sample } from '../domain/sample.js';
 import { api } from '../runtime.js';
 
@@ -18,6 +19,9 @@ export async function route(request, response, assets) {
   }
   if (request.method === 'POST' && path === `${api}/fork`) {
     return json(response, 200, fork(await readRequest(request)));
+  }
+  if (request.method === 'POST' && path === `${api}/journal`) {
+    return json(response, 200, adjudicateJournal(await readRequest(request)));
   }
   throw new InputError('找不到该操作。', 404);
 }

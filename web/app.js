@@ -1,6 +1,7 @@
 import { get, rows } from './dom.js';
 import { workspace } from './workspace.js';
 import { experiment } from './experiment.js';
+import { bindJournal } from './match-journal-panel.js';
 
 const innings = workspace();
 const checkpoint = get('fork-at');
@@ -28,4 +29,6 @@ experiment(innings, {
     return `第 ${result.at} 球后分岔（${result.checkpoint.score}/${result.checkpoint.outs}） · ${branches.join(' · ')}`;
   },
 });
+
+bindJournal(innings);
 await innings.load();

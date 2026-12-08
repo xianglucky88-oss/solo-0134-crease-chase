@@ -31,12 +31,19 @@ npm start
 
 `POST /api/crease-chase/fork` 接收 `{ fixture, at, plans }`，`at` 按实际投球计数，`plans` 是两组击球动作。
 
+## 比赛裁定簿
+
+从当前比赛档录入按实际投球索引排列的暂停、复赛或弃赛裁定。复赛时填写新目标和合法球总上限。
+
+`POST /api/crease-chase/journal` 接收 `{ fixture, events }`。分段重放投球并保留记分、席位与两套计数。复赛立即根据修订目标和球额重算终局，报告可原样重放。暂停或终局后追加投球、裁定越过球档或复赛球额低于已投合法球时拒绝请求。
+
 ## 验证
 
 ```sh
 npm run build
 npm run verify
 npm run verify:http
+npm run verify:depth
 ```
 
 构建命令校验源码语法并加载服务，工作流命令验证内置示例和输入边界，HTTP 检查从本地服务验证页面、资源、样例、计算和错误响应。独立测试套件延后。详见 [项目规格](PROJECT_SPEC.md)。
